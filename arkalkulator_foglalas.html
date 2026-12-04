@@ -175,7 +175,6 @@
   <span class="lk">
     <a href="https://deeplykarpit.hu/aszf.html" target="_blank" rel="noopener">ÁSZF</a>
     <a href="https://deeplykarpit.hu/adatkezelesi-tajekoztato.html" target="_blank" rel="noopener">Adatkezelés</a>
-    <a class="adm" href="arkalkulator_admin.html">Admin</a>
   </span>
 </div></footer>
 
@@ -192,7 +191,7 @@ const SRC=(function(){
 const CFG_VERSION=2;
 const DEFAULTS={
   cfgVersion:CFG_VERSION,
-  settings:{businessName:'Deeply',currency:'Ft',minFee:6000,travelFee:6000,deposit:4000,notifyEmail:'skillsharemot@gmail.com'},
+  settings:{businessName:'Deeply',currency:'Ft',minFee:6000,travelFee:6000,deposit:5000,notifyEmail:'skillsharemot@gmail.com'},
   services:[
     {id:'kanape',name:'Kanapé / ülőgarnitúra',unit:'ülőhely',price:4000,material:true},
     {id:'fotel',name:'Fotel',unit:'db',price:4000,material:true},
@@ -688,12 +687,31 @@ function submit(){
   cloudSendBooking(booking);
 }
 
+// Az előleg fizetése (2026-12-04, Tomi): CSAK az időpont visszaigazolása után. Ugyanez a deeply_backend.gs PAY blokkjában.
+const PAY={name:'Tamas Gonczi',account:'12600016-18462733-43195200',wise:'https://wise.com/pay/me/tamasg640'};
+// A foglalás azonosítója – ugyanaz, amit a backend ad (FOG-ééééhhnn-óóppss, budapesti idő): ez az utalás közleménye.
+function bookingId(t){
+  try{const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).forEach(x=>p[x.type]=x.value);
+    return 'FOG-'+p.year+p.month+p.day+'-'+p.hour+p.minute+p.second;}catch(e){return 'FOG-'+t;}
+}
+function payBox(b,id){
+  return '<div class="paybox" style="background:#F0EDE5;border-radius:12px;padding:14px 16px;margin:12px 0;line-height:1.55">'
+    +'<strong>Foglalási előleg: '+fmt(b.deposit)+'</strong> – a végösszegből levonjuk, a különbözetet ('+fmt(b.onsite)+') a munka után, a helyszínen kell fizetni.<br>'
+    +'<strong>Kérjük, csak azután utald el, hogy visszaigazoltuk az időpontot.</strong>'
+    +'<div style="margin-top:8px">Online: <a href="'+PAY.wise+'" target="_blank" rel="noopener">'+PAY.wise.replace('https://','')+'</a><br>'
+    +'vagy átutalással – kedvezményezett: <strong>'+PAY.name+'</strong><br>számlaszám: <strong>'+PAY.account+'</strong><br>'
+    +'közlemény: <strong>'+id+'</strong></div>'
+    +'<small style="opacity:.75">Ezeket az adatokat e-mailben is elküldjük, ha megadtad az e-mail-címed.</small></div>';
+}
+
 function renderDone(){
   const b=window._lastBooking;
+  const bid=bookingId(b.created);
   const lines=b.items.map(it=>'• '+it.label+' — '+fmt(it.total)).join('\n');
   const body=
 'Új foglalási igény\n'+
 '====================\n'+
+'Azonosító: '+bid+'\n'+
 'Név: '+b.customer.name+'\n'+
 'Telefon: '+b.customer.phone+'\n'+
 'E-mail: '+(b.customer.email||'-')+'\n'+
@@ -716,7 +734,7 @@ function renderDone(){
     +'Rögzítettük az igényed. <strong>24 órán belül</strong> jelentkezünk a megadott elérhetőségen, és egyeztetjük a pontos időpontot.</div>'
     +'<div id="cloudState" style="margin:10px 0 2px"></div>'
     +'<p><strong>Becsült végösszeg: </strong><span style="color:var(--brand);font-weight:700;font-size:1.2rem">'+fmt(b.total)+'</span>'
-    +((+b.deposit>0)?('<br><span class="selnote">Ebből '+fmt(b.deposit)+' foglalási előleg – az utalás módját a visszaigazolásban küldjük, és a végösszegből levonjuk; a különbözetet ('+fmt(b.onsite)+') a munka után, a helyszínen kell fizetni.</span>'):'')+'</p>'
+    +'</p>'+((+b.deposit>0)?payBox(b,bid):'')
     +'<pre class="sum">'+body.replace(/</g,'&lt;')+'</pre>'
     +((b.photos&&b.photos.length)?'<div class="photos">'+b.photos.map(s=>'<div class="thumb"><img src="'+s+'"></div>').join('')+'</div>':'')
     +(b.noPhoto?'<div class="nophoto-note">Nincs fotó – telefonon vesszük fel a kapcsolatot a folt pontosításához.</div>':'')
