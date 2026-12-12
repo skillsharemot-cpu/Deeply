@@ -393,11 +393,14 @@ document.getElementById('importBtn').onclick=e=>{e.preventDefault();document.get
 document.getElementById('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{cfg=Object.assign(clone(DEFAULTS),JSON.parse(r.result));renderAll();save();toast('✓ Importálva');}catch(err){alert('Hibás JSON fájl.');}};r.readAsText(f);};
 
 // bookings
+// A vevő által beírt szöveget MINDIG esc()-en át írjuk ki – különben egy rosszindulatú „foglalás” kódot futtathatna az adminban.
+function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function safeUrl(u){u=String(u||'');return /^(https:\/\/|data:image\/(jpeg|png|webp|gif);base64,)/.test(u)?esc(u):'#';}
 function propLabel(p){
   if(!p||!p.type)return '—';
   const names={csaladi:'Családi ház',tarsashaz:'Társasház – földszint',emeletes:'Emeletes lakás'};
-  let s=names[p.type]||p.type;
-  if(p.type==='emeletes')s+=' – '+(p.floor||'?')+'. emelet, '+(p.lift===true?'van lift':p.lift===false?'NINCS lift':'lift?');
+  let s=names[p.type]||esc(p.type);
+  if(p.type==='emeletes')s+=' – '+esc(p.floor||'?')+'. emelet, '+(p.lift===true?'van lift':p.lift===false?'NINCS lift':'lift?');
   return s;
 }
 // honnan jött a vevő (a foglalási oldal ?src=… paramétere); régi foglalásnál nincs
@@ -419,19 +422,19 @@ function renderBookings(){
   if(!bks.length){list.innerHTML='<p class="muted">Még nincs beérkezett foglalás.</p>';return;}
   list.innerHTML=bks.slice().reverse().map((b,ri)=>{
     const idx=bks.length-1-ri;
-    const items=(b.items||[]).map(it=>'<li>'+it.label+' – <strong>'+fmt(it.total)+'</strong></li>').join('');
-    const dates=(b.dates||[]).join(', ')||'—';
+    const items=(b.items||[]).map(it=>'<li>'+esc(it.label)+' – <strong>'+fmt(it.total)+'</strong></li>').join('');
+    const dates=esc((b.dates||[]).join(', '))||'—';
     const callBadge=b.noPhoto?'<div class="callbadge">📞 NINCS FOTÓ – FEL KELL HÍVNI!</div>':'';
-    const photosHtml=(b.photos&&b.photos.length)?'<div class="bphotos">'+b.photos.map(s=>'<a href="'+s+'" target="_blank"><img src="'+s+'"></a>').join('')+'</div>':(b.photosDropped?'<div class="meta">📷 '+b.photosDropped+' fotó volt (tárhely miatt nincs mentve)</div>':'');
-    return '<div class="booking"><h4>'+(b.customer?.name||'Névtelen')+' '
+    const photosHtml=(b.photos&&b.photos.length)?'<div class="bphotos">'+b.photos.map(s=>'<a href="'+safeUrl(s)+'" target="_blank" rel="noopener"><img src="'+safeUrl(s)+'" alt="fotó megnyitása"></a>').join('')+'</div>':(b.photosDropped?'<div class="meta">📷 '+(+b.photosDropped||0)+' fotó volt (tárhely miatt nincs mentve)</div>':'');
+    return '<div class="booking"><h4>'+esc(b.customer?.name||'Névtelen')+' '
       +'<span class="meta">('+new Date(b.created).toLocaleString('hu-HU')+')</span></h4>'
       +callBadge
-      +'<div class="meta">📞 '+(b.customer?.phone||'—')+' · ✉ '+(b.customer?.email||'—')
-      +'<br>📍 '+(b.customer?.zip||'')+' '+(b.customer?.address||'—')
+      +'<div class="meta">📞 '+esc(b.customer?.phone||'—')+' · ✉ '+esc(b.customer?.email||'—')
+      +'<br>📍 '+esc(b.customer?.zip||'')+' '+esc(b.customer?.address||'—')
       +'<br>🏠 Ingatlan: '+propLabel(b.property)
       +'<br>🔗 Forrás: '+srcLabel(b.src)
       +'<br>📄 Nyilatkozat: '+legalLabel(b.legal)
-      +'<br>🕐 Idősáv: '+(b.customer?.timepref||'—')+(b.customer?.note?'<br>📝 '+b.customer.note:'')+'</div>'
+      +'<br>🕐 Idősáv: '+esc(b.customer?.timepref||'—')+(b.customer?.note?'<br>📝 '+esc(b.customer.note):'')+'</div>'
       +photosHtml
       +'<ul>'+items+'</ul>'
       +'<div><span class="meta">Elérhető napok:</span> '+dates+'</div>'
@@ -551,6 +554,10 @@ const CLOUD={
   URL:'https://script.google.com/macros/s/AKfycbxBYLvankJ9lJ5w2LQ4zE9GG1MnV4l4KANaTeYcz5fIdyc_mTbvrP3ptJpRs0n4lSeW/exec',                          /* ← ide jön a webalkalmazás URL-je (…/exec) */
   WRITE_KEY:'F9YcCX1EyZ0Mqzpz'
 };
+// SAJÁT SZERVER: ha az admin a deeplykarpit.hu/admin/ alatt fut, a belépést a szerver intézi (kulcs nem kell),
+// és az árlista egy gombbal közzétehető. A GitHub-os változat változatlanul a Google-t használja.
+const OWN=/^\/(.*\/)?admin\//.test(location.pathname)&&!/github\.io$/.test(location.hostname);
+if(OWN)CLOUD.URL=new URL('../api/',location.href).href;
 const CLOUD_KKEY='tc_cloud_admin_key_v1';
 function cloudOn(){return !!CLOUD.URL;}
 function cloudAdminKey(){try{return localStorage.getItem(CLOUD_KKEY)||'';}catch(e){return '';}}
@@ -558,7 +565,7 @@ function cloudSetAdminKey(k){try{localStorage.setItem(CLOUD_KKEY,k||'');}catch(e
 function cloudCall(action,payload,key){
   if(!cloudOn())return Promise.reject(new Error('A felhő nincs beállítva (hiányzik az URL).'));
   const body=JSON.stringify(Object.assign({action:action,key:key||CLOUD.WRITE_KEY},payload||{}));
-  return fetch(CLOUD.URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+  return fetch(CLOUD.URL,{method:'POST',credentials:OWN?'same-origin':'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},
                           body:body,redirect:'follow'})
     .then(r=>r.text())
     .then(t=>{
@@ -638,6 +645,41 @@ function cloudPanel(){
   };
 }
 document.getElementById('cloudBtn').onclick=e=>{e.preventDefault();cloudPanel();};
+
+/* ── Árlista közzététele (csak a saját szerveren): a vevők a KÖZZÉTETT árakat látják ── */
+const PUB_KEYS=['services','materials','stains','addons'];
+function pubView(c){const n=x=>x==null?'':x;   // csak az összehasonlítható, nyilvános rész
+  const pick=(a,ks)=>(a||[]).map(x=>ks.map(k=>typeof x[k]==='boolean'?x[k]:String(n(x[k])).trim()));
+  const st=(c&&c.settings)||{};
+  return JSON.stringify([pick(c.services,['name','unit','price','material']),pick(c.materials,['name','hint','mult','risk']),pick(c.stains,['name','price']),pick(c.addons,['name','type','value']),
+    ['currency','minFee','travelFee','deposit'].map(k=>String(n(st[k])))]);}
+let PUB=null;
+function pubBar(){
+  if(!OWN)return;
+  let el=document.getElementById('pubBar');
+  if(!el){el=document.createElement('div');el.id='pubBar';el.className='hint';document.querySelector('.wrap .hint').after(el);}
+  const same=PUB&&PUB.pricing&&pubView(PUB.pricing)===pubView(cfg);
+  el.innerHTML=(!PUB?'Közzétett árlista lekérése…'
+    :!PUB.pricing?'<strong>Még nincs közzétett árlista</strong> – a vevők a beépített alapárakat látják.'
+    :same?'✓ <strong>A vevők ezeket az árakat látják.</strong> Közzétéve: '+new Date(PUB.updated).toLocaleString('hu-HU')
+    :'⚠ <strong>Az itteni árak eltérnek attól, amit a vevők látnak.</strong> Közzétéve: '+new Date(PUB.updated).toLocaleString('hu-HU'))
+    +(PUB&&!same?'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" id="pubGo">Ezek legyenek az élő árak</button>'+(PUB.pricing?'<button class="btn btn-ghost" id="pubLoad">A vevők által látott árak betöltése ide</button>':'')+'</div>':'');
+  const g=document.getElementById('pubGo'),l=document.getElementById('pubLoad');
+  if(g)g.onclick=()=>{if(!confirm('Közzéteszed az itteni árakat? A honlapon innentől minden vevő ezt látja.'))return;
+    localStorage.setItem(KEY,JSON.stringify(cfg));
+    cloudCall('pricing_save',{pricing:cfg}).then(()=>{toast('✓ Közzétéve');pubLoad();}).catch(e=>alert('Nem sikerült: '+e.message));};
+  if(l)l.onclick=()=>{if(!confirm('Az itteni árak helyére betöltöd a közzétett árlistát?'))return;
+    PUB_KEYS.forEach(k=>{if(Array.isArray(PUB.pricing[k]))cfg[k]=clone(PUB.pricing[k]);});Object.assign(cfg.settings,PUB.pricing.settings||{});
+    localStorage.setItem(KEY,JSON.stringify(cfg));renderAll();pubBar();};
+}
+function pubLoad(){fetch(CLOUD.URL+'?action=pricing',{cache:'no-store'}).then(r=>r.json()).then(j=>{PUB=j;pubBar();}).catch(()=>{});}
+if(OWN){
+  document.querySelector('.wrap .hint').innerHTML='Itt állítod be az <strong>összes árat</strong>. A <strong>Mentés</strong> csak ebben a böngészőben tárolja; a vevők akkor látják, ha az alábbi sávban <strong>élesíted</strong>.';
+  document.getElementById('cloudBtn').textContent='📋 Ügyek (foglalások)';
+  document.getElementById('cloudBtn').onclick=e=>{e.preventDefault();location.href='./';};
+  document.addEventListener('change',()=>setTimeout(pubBar,0));
+  pubBar();pubLoad();
+}
 
 document.getElementById('backupBtn').onclick=e=>{e.preventDefault();bkExport();};
 document.getElementById('restoreBtn').onclick=e=>{e.preventDefault();bkPickFile();};

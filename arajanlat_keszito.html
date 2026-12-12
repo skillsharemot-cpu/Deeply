@@ -585,7 +585,7 @@ function docHtml(){
   h+='</div>';
 
   if(offer.photos&&offer.photos.length){
-    h+='<div class="d-photos">'+offer.photos.map(p=>'<img src="'+p+'" alt="">').join('')+'</div>';
+    h+='<div class="d-photos">'+offer.photos.map(p=>'<img src="'+esc(p)+'" alt="">').join('')+'</div>';
   }
   if(offer.note)h+='<div class="d-callout">'+nl2br(offer.note)+'</div>';
 
@@ -673,7 +673,7 @@ function renderItems(){document.getElementById('items').innerHTML=itemsHtml();re
 function renderDiscs(){document.getElementById('discs').innerHTML=discsHtml();renderDoc();}
 function renderPhotos(){
   document.getElementById('photoList').innerHTML=(offer.photos||[]).map((p,i)=>
-    '<div class="thumb"><img src="'+p+'"><span class="rm" data-ph="'+i+'">✕</span></div>').join('');
+    '<div class="thumb"><img src="'+esc(p)+'"><span class="rm" data-ph="'+i+'">✕</span></div>').join('');
   renderDoc();
 }
 function renderFields(){

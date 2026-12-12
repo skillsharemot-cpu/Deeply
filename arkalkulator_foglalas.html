@@ -709,12 +709,43 @@ function cloudCall(action,payload,key){
     });
 }
 
-/* ── A foglalás felküldése a Drive-ra (ha be van állítva a felhő) ── */
+/* ── SAJÁT SZERVER (2026-12-12) ───────────────────────────────────────────
+   Csak a deeplykarpit.hu-n él (a GitHub-os változat marad a Google-nál). Az üzemmódot az admin
+   Beállítások füle kapcsolja: 'ki' = csak Google · 'ketto' = mindkét helyre megy · 'sajat' = a szerverre megy,
+   a Google csak tartalék. Ha a szerver nem válaszol, minden a régi módon (Google) működik. */
+const OWN_API=/(^|\.)deeplykarpit\.hu$/.test(location.hostname)?location.origin+'/api/':'';
+let OWN_MODE='ki';
+function ownSend(b){
+  return fetch(OWN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',
+    body:JSON.stringify({action:'booking',key:CLOUD.WRITE_KEY,data:b})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'hiba');return j;});
+}
+function sendBooking(b){
+  const google=()=>cloudCall('booking',{data:b});
+  if(OWN_API&&OWN_MODE==='sajat')return ownSend(b).catch(google);
+  if(OWN_API&&OWN_MODE==='ketto'){const o=ownSend(b);o.catch(()=>{});return google().catch(()=>o);}   // elég, ha az egyik helyre biztosan megérkezett
+  return google();
+}
+// A közzétett árlista + üzemmód a szerverről. Menet közben (ha a vevő már elkezdte) az árat nem cseréljük ki alatta.
+function loadServer(){
+  if(!OWN_API)return;
+  fetch(OWN_API+'?action=pricing',{credentials:'omit'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||!j.ok)return;
+    OWN_MODE=j.mode||'ki';
+    const p=j.pricing;
+    if(!p||!Array.isArray(p.services)||!p.services.length||cart.length||draft)return;
+    ['services','materials','stains','addons'].forEach(k=>{if(Array.isArray(p[k])&&p[k].length)cfg[k]=p[k];});
+    if(p.settings){const n=cfg.settings.notifyEmail;Object.assign(cfg.settings,p.settings);cfg.settings.notifyEmail=n;}
+    const a=document.activeElement;
+    if(!(a&&viewEl.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))render();
+  }).catch(()=>{});
+}
+
+/* ── A foglalás felküldése (saját szerver és/vagy Google Drive) ── */
 function cloudSendBooking(b){
   const el=()=>document.getElementById('cloudState');
   if(!cloudOn()){const e0=el();if(e0)e0.remove();return;}
   const e1=el();if(e1)e1.innerHTML='<span style="color:var(--muted)">Foglalás elküldése…</span>';
-  cloudCall('booking',{data:b}).then(r=>{
+  sendBooking(b).then(r=>{
     const e2=el();
     if(e2)e2.innerHTML='<span style="color:var(--ok);font-weight:700">✓ A foglalásod megérkezett hozzánk'
       +(r.photos?' ('+r.photos+' fotóval)':'')+' – nem kell mást tenned.</span>';
@@ -815,6 +846,7 @@ function renderDone(){
 }
 
 render();
+loadServer();
 </script>
 </body>
 </html>
