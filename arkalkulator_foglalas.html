@@ -50,7 +50,7 @@
   .hero h1{font:700 40px/1.1 var(--f-head);letter-spacing:-.02em;color:var(--brand);margin:0 0 8px}
   .hero p{margin:0;color:var(--muted);max-width:620px}
   .layout{max-width:1092px;margin:21px auto 34px;padding:0 21px;display:grid;grid-template-columns:1fr 330px;gap:21px;align-items:start}
-  @media(max-width:860px){.layout{grid-template-columns:1fr}}
+  @media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:21px;box-shadow:var(--sh1)}
   .summary{background:var(--accent);border-color:var(--fog);box-shadow:none}
   @media(min-width:861px){.summary{position:sticky;top:85px}}
@@ -91,7 +91,7 @@
   .field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
   .field input:focus,.field textarea:focus{outline:2px solid var(--brand2);outline-offset:1px;border-color:var(--brand2)}
   .field .req{color:var(--err)}
-  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
   .cal .dow{text-align:center;font-size:.72rem;color:var(--muted);font-weight:600;padding:4px 0}
   .cal .day{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85rem;background:#fff}
   .cal .day.empty{border:none;background:transparent;cursor:default}
@@ -149,6 +149,7 @@
     header.fx nav a:first-child{display:none} /* a szókép is a főoldalra visz – így 320 px-en is kifér a telefonszám */
     .steps .s{flex:1 1 auto;min-width:0;padding:7px 5px;font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   }
+  @media(max-width:400px){.steps .s .no{display:none} .steps .s{padding:7px 3px}}  /* keskeny telefonon a szám helyett a teljes felirat fér ki */
 </style>
 </head>
 <body>
@@ -170,11 +171,11 @@
   <!-- MAIN -->
   <div class="card" id="main">
     <div class="steps" id="steps">
-      <div class="s" data-st="property">1 · Ingatlan</div>
-      <div class="s" data-st="build">2 · Tételek</div>
-      <div class="s" data-st="calendar">3 · Időpont</div>
-      <div class="s" data-st="form">4 · Adatok</div>
-      <div class="s" data-st="done">5 · Kész</div>
+      <div class="s" data-st="property"><span class="no">1 · </span>Ingatlan</div>
+      <div class="s" data-st="build"><span class="no">2 · </span>Tételek</div>
+      <div class="s" data-st="calendar"><span class="no">3 · </span>Időpont</div>
+      <div class="s" data-st="form"><span class="no">4 · </span>Adatok</div>
+      <div class="s" data-st="done"><span class="no">5 · </span>Kész</div>
     </div>
     <div id="view"></div>
   </div>

@@ -876,6 +876,12 @@ function importBooking(b){
         unitPrice:Math.round(+it.total||0),discPct:0,optional:false});
     }
   });
+  // minimum rendelési érték: ha a tételek összege kevesebb, a kalkulátor kiegészítette – az ajánlatban is külön sor
+  const minExtra=b.sub===undefined?0:Math.round((+b.total||0)-(+b.travelFee||0)-(+b.sub||0));
+  if(minExtra>0){
+    offer.items.push({name:'Kiegészítés a minimum rendelési értékre',unit:'alkalom',qty:1,unitPrice:minExtra,
+      desc:'A minimum rendelési érték '+fmt((+b.sub||0)+minExtra)+'.',discPct:0,optional:false});
+  }
   // kiszállási díj: a foglalásban rögzített összeg, hogy az ajánlat végösszege egyezzen
   if(+b.travelFee>0){
     offer.items.push({name:'Kiszállási díj',unit:'alkalom',qty:1,unitPrice:Math.round(+b.travelFee),
