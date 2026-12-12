@@ -87,6 +87,17 @@
   .cal .day.sel{background:var(--brand);color:var(--accent);border-color:var(--brand);font-weight:700}
   .calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
   .calhead button{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:700;color:var(--brand)}
+  /* 2026-12-10: ülőhely-rajz, kötelező porszívózás, két hozzáadás-gomb */
+  .seatbox{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:4px 0 14px;background:#fff}
+  .sb-t{font-weight:700;margin:0 0 4px}.sb-s{margin:0 0 10px;font-size:.92rem;color:var(--muted)}.sb-n{margin:8px 0 0;font-size:.8rem;color:var(--muted)}
+  .seats{display:flex;gap:10px;flex-wrap:wrap}
+  .seat{flex:1 1 130px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 8px;cursor:pointer;font:500 .85rem/1.3 var(--f-body);color:var(--ink)}
+  .seat svg{max-width:100%;height:auto}.seat.sel{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);background:var(--accent)}
+  .must{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px;font-size:.92rem;color:#4A3210;margin-top:14px}
+  .must .opt{color:var(--ink)}
+  .nav-r{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .needvac{margin:8px 0 0;font-size:.82rem;color:var(--warn);text-align:right}
+  .btn-add:disabled{opacity:.5;cursor:not-allowed}
   .risk{background:var(--warnbg);border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px;font-size:.88rem;color:#4A3210;margin-top:10px}
   .ok{background:var(--okbg);border-left:4px solid var(--ok);padding:14px 16px;border-radius:8px;margin:10px 0}
   .ok h2{font:700 26px/1.2 var(--f-head);color:var(--brand)}
@@ -170,7 +181,7 @@
   <span><strong id="bizFoot">Deeply</strong> · Kárpit és szőnyegtisztítás</span>
   <span class="lk">
     <a href="tel:+36306511580">+36 30 651 1580</a>
-    <a href="tel:+36708020358">+36 70 802 0358</a>
+    <a href="tel:+36701447999">+36 70 144 7999</a>
   </span>
   <span class="lk">
     <a href="https://deeplykarpit.hu/aszf.html" target="_blank" rel="noopener">ÁSZF</a>
@@ -188,7 +199,7 @@ const SRC=(function(){
   s=s.trim().toLowerCase();
   return /^[a-z0-9-]{1,24}$/.test(s)?s:'kozvetlen';
 })();
-const CFG_VERSION=2;
+const CFG_VERSION=3;
 const DEFAULTS={
   cfgVersion:CFG_VERSION,
   settings:{businessName:'Deeply',currency:'Ft',minFee:6000,travelFee:6000,deposit:5000,notifyEmail:'skillsharemot@gmail.com'},
@@ -203,16 +214,21 @@ const DEFAULTS={
     {id:'puff',name:'Puff / ülőke',unit:'db',price:2500,material:false},
     {id:'uvporszivo',name:'UV-s fertőtlenítő porszívózás (száraz, víz nélkül)',unit:'db',price:4500,material:false}
   ],
+  // v3 (2026-12-10, Norbi-meeting 9–10. pont): közérthető anyag- és foltnevek; a vevő a szorzót és a folt-felárat NEM látja
+  // (az árban benne vannak). Új: „Nem tudom megmondani” anyag (szorzó 1,0 – a fotó alapján az ajánlatban pontosítjuk),
+  // „Ismeretlen folt” (a középső folt-ár). A vizelet kikerült a példákból (ma nem vállaljuk – anyagpolitika).
   materials:[
-    {id:'szint',name:'Szintetikus (PP / poliészter)',mult:1.0,risk:'Alacsony kockázat – gyorsan szárad'},
-    {id:'pamut',name:'Pamut / kevert',mult:1.2,risk:'Közepes kockázat'},
-    {id:'gyapju',name:'Gyapjú',mult:1.8,risk:'Magas – extra kíméletes kezelés, írásos belegyezés'},
-    {id:'barsony',name:'Bársony / viszkóz',mult:2.0,risk:'Magas – száraz módszer, NEM bő víz'}
+    {id:'szint',name:'Általános szintetikus anyag',hint:'a legtöbb mai kanapé, szék és gépi szőnyeg',mult:1.0,risk:'Jól bírja a tisztítást, és gyorsan szárad.'},
+    {id:'pamut',name:'Pamut, len, vászon',hint:'természetes, matt tapintású szövet',mult:1.2,risk:'Lassabban szárad, és összemehet – kíméletesebben tisztítjuk.'},
+    {id:'gyapju',name:'Gyapjú',hint:'főleg szőnyeg – puha, meleg tapintású',mult:1.8,risk:'Érzékeny anyag: külön, kíméletes szerrel dolgozunk, és előtte írásban egyeztetünk.'},
+    {id:'barsony',name:'Bársony, plüss, viszkóz',hint:'puha, „szőrös” felület – simítva más lesz a színe',mult:2.0,risk:'Kevés vízzel, nagyon óvatosan tisztítjuk – több időt igényel. Viszkóznál előtte írásban egyeztetünk.'},
+    {id:'nemtudom',name:'Nem tudom megmondani',hint:'semmi gond – a fotó alapján megnézzük',mult:1.0,risk:'Semmi gond: a fotók alapján megállapítjuk, és ha emiatt változik az ár, az írásos ajánlatban jelezzük.'}
   ],
   stains:[
-    {id:'folt1',name:'Folt 1 – friss, vizes (kávé, tea, üdítő, bor, ételfolt)',price:1500},
-    {id:'folt2',name:'Folt 2 – zsíros vagy régi (olaj, csoki, toll, rágógumi, viasz)',price:3500},
-    {id:'folt3',name:'Folt 3 – szagos vagy biológiai (vizelet, vér, hányás, dohányszag)',price:6500}
+    {id:'folt1',name:'Friss, vizes folt (pl. kávé, üdítő, bor)',price:1500},
+    {id:'folt2',name:'Zsíros vagy régi folt (pl. olaj, csoki, toll)',price:3500},
+    {id:'folt3',name:'Szagos vagy biológiai folt (pl. vér, hányás, dohányszag)',price:6500},
+    {id:'ismeretlen',name:'Ismeretlen folt – nem tudom, mi okozta',price:3500}
   ],
   addons:[
     {id:'porszivo',name:'Porszívózás a tisztítás előtt',type:'fix',value:1500},
@@ -223,13 +239,25 @@ const DEFAULTS={
   chemicals:[],machines:[]
 };
 function clone(o){return JSON.parse(JSON.stringify(o));}
+// v3 migráció (2026-12-10): a mentett árlistában frissíti az anyag- és foltneveket (a SAJÁT szorzót / árat megtartja),
+// és hozzáadja az új tételeket („Nem tudom megmondani”, „Ismeretlen folt”).
+function migrate3(c){
+  ['materials','stains'].forEach(k=>{
+    c[k]=c[k]||[];
+    DEFAULTS[k].forEach(d=>{const x=c[k].find(y=>y.id===d.id);
+      if(x){x.name=d.name;if(d.hint)x.hint=d.hint;if(d.risk)x.risk=d.risk;} else c[k].push(clone(d));});
+  });
+  return c;
+}
 // v2 migráció: a foltok 3 csoportra álltak össze (a régi 10 tétel kikerül a vevői választóból)
 function migrate(c,storedVer){
   // FONTOS: a MENTETT verziót kell nézni, nem a DEFAULTS-szal összefésültét
   if((+storedVer||0) >= CFG_VERSION) return c;
+  if((+storedVer||0) >= 2){migrate3(c);c.cfgVersion=CFG_VERSION;return c;}
   c.stains=clone(DEFAULTS.stains);
   c.services=c.services||[];
   DEFAULTS.services.forEach(d=>{ if(!c.services.some(x=>x.id===d.id)) c.services.push(clone(d)); });
+  migrate3(c);
   c.cfgVersion=CFG_VERSION;
   return c;
 }
@@ -269,6 +297,29 @@ const viewEl=document.getElementById('view');
 
 function svc(id){return cfg.services.find(s=>s.id===id);}
 function mat(id){return cfg.materials.find(m=>m.id===id);}
+/* Ülőhely-magyarázat rajzzal (2026-12-10, Norbi-meeting 11. pont): 55–60 cm-enként egy ülőhely, a sarok is egy.
+   A rajzra koppintva beállítja a mennyiséget. Felülnézet: sötét = háttámla/karfa, világos = ülőhely, zöld = sarok. */
+function seatSvg(kind){
+  const B='#2D3C29',S='#F0EDE5',K='#C9D1BE',T='#2D3C29';
+  const cell=(x,y,w,h,n,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="'+(c||S)+'" stroke="'+B+'" stroke-width="1.5"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle" font-size="15" font-weight="700" fill="'+T+'">'+n+'</text>';
+  if(kind==='L'){
+    return '<svg viewBox="0 0 190 150" width="190" height="150" aria-hidden="true">'
+      +'<rect x="0" y="0" width="190" height="14" rx="4" fill="'+B+'"/><rect x="176" y="0" width="14" height="132" rx="4" fill="'+B+'"/><rect x="0" y="0" width="12" height="66" rx="4" fill="'+B+'"/><rect x="122" y="122" width="68" height="10" rx="4" fill="'+B+'"/>'
+      +cell(12,14,54,52,1)+cell(68,14,54,52,2)+cell(122,14,54,52,3,K)+cell(122,68,54,52,4)
+      +'<text x="149" y="58" text-anchor="middle" font-size="9" fill="'+T+'">sarok</text>'
+      +'<path d="M12 78h54M12 74v8M66 74v8" stroke="'+B+'" stroke-width="1.2"/><text x="39" y="94" text-anchor="middle" font-size="10" fill="'+T+'">55–60 cm</text></svg>';
+  }
+  const n=kind;let r='<svg viewBox="0 0 '+(n*54+24)+' 100" width="'+(n*54+24)+'" height="100" aria-hidden="true"><rect x="0" y="0" width="'+(n*54+24)+'" height="14" rx="4" fill="'+B+'"/><rect x="0" y="0" width="12" height="66" rx="4" fill="'+B+'"/><rect x="'+(n*54+12)+'" y="0" width="12" height="66" rx="4" fill="'+B+'"/>';
+  for(let i=0;i<n;i++)r+=cell(12+i*54,14,54,52,i+1);
+  return r+'<path d="M12 78h54M12 74v8M66 74v8" stroke="'+B+'" stroke-width="1.2"/><text x="39" y="94" text-anchor="middle" font-size="10" fill="'+T+'">55–60 cm</text></svg>';
+}
+function seatHelp(){
+  const o=[[2,2,'Egyenes, 2 személyes'],[3,3,'Egyenes, 3 személyes'],['L',4,'Sarokkanapé (L alak)']];
+  return '<div class="seatbox"><p class="sb-t">Hogyan számoljuk az ülőhelyet?</p>'
+    +'<p class="sb-s">55–60 cm-enként számolunk egy ülőhelyet. A sarokkanapé <b>sarka is egy ülőhely</b> – egy L alakú sarokkanapé így nem 3, hanem <b>4 ülőhely</b>.</p>'
+    +'<div class="seats">'+o.map(x=>'<button type="button" class="seat'+(+draft.qty===x[1]?' sel':'')+'" data-seats="'+x[1]+'">'+seatSvg(x[0])+'<span>'+x[2]+' = <b>'+x[1]+' ülőhely</b></span></button>').join('')+'</div>'
+    +'<p class="sb-n">Koppints a rajzra, és beállítjuk a mennyiséget – vagy írd be fent.</p></div>';
+}
 
 function itemTotal(it){
   const s=svc(it.serviceId);if(!s)return 0;
@@ -434,6 +485,7 @@ function renderBuild(){
   if(buildStep===2){
     let h='<h2 class="q">'+s.name+' – mennyiség'+(s.material?' és anyag':'')+'</h2>';
     h+='<div class="qtybox"><button id="minus">−</button><input type="number" id="qty" min="0.1" step="'+(s.unit==='m²'?'0.1':'1')+'" value="'+draft.qty+'"><button id="plus">＋</button><span>'+s.unit+'</span></div>';
+    if(s.unit==='ülőhely')h+=seatHelp();
     if(s.material){
       h+='<p style="font-weight:600;margin:6px 0">Milyen anyagból van?</p><div class="opts" id="mats"></div><div id="riskBox"></div>';
     }
@@ -444,16 +496,17 @@ function renderBuild(){
     document.getElementById('minus').onclick=()=>setQ((+draft.qty)-(s.unit==='m²'?0.5:1));
     document.getElementById('plus').onclick=()=>setQ((+draft.qty)+(s.unit==='m²'?0.5:1));
     qty.oninput=()=>{draft.qty=parseFloat(qty.value)||0;renderSummary();};
+    viewEl.querySelectorAll('[data-seats]').forEach(b=>b.onclick=()=>{setQ(+b.dataset.seats);viewEl.querySelectorAll('[data-seats]').forEach(x=>x.classList.toggle('sel',x===b));});
     if(s.material){
       const mm=document.getElementById('mats');
       cfg.materials.forEach(m=>{
         const d=document.createElement('div');d.className='opt'+(draft.materialId===m.id?' sel':'');
-        d.innerHTML=m.name+'<span class="sub">× '+m.mult+'</span>';
+        d.innerHTML=m.name+(m.hint?'<span class="sub">'+m.hint+'</span>':'');
         d.onclick=()=>{draft.materialId=m.id;render();};
         mm.appendChild(d);
       });
       const rb=document.getElementById('riskBox');const cm=draft.materialId?mat(draft.materialId):null;
-      if(cm&&cm.risk)rb.innerHTML='<div class="risk">'+cm.name+': '+cm.risk+'</div>';
+      if(cm&&cm.risk)rb.innerHTML='<div class="risk"><b>'+cm.name+':</b> '+cm.risk+'</div>';
     }
     // qty had a stray button tag fix
     document.getElementById('back').onclick=()=>{buildStep=1;render();};
@@ -463,18 +516,30 @@ function renderBuild(){
   if(buildStep===3){
     let h='<h2 class="q">Van folt vagy szag? (több is választható)</h2><div class="chips" id="stains"></div>';
     h+='<p style="font-weight:600;margin:16px 0 6px">Kiegészítők</p><div class="chips" id="addons"></div>';
-    h+='<div class="risk">Tipp: a mélytisztítás előtt ajánlott a felületet átporszívózni. Ha inkább ránk bíznád, add hozzá a „Porszívózás” kiegészítőt – mi elvégezzük a tisztítás elején.</div>';
-    h+='<div class="nav"><button class="btn btn-ghost" id="back">← Vissza</button><button class="btn btn-add" id="addItem">＋ Tétel hozzáadása a kosárhoz</button></div>';
+    // 2026-12-10 (Norbi-meeting 12. pont): a porszívózás KÖTELEZŐ – vagy a vevő csinálja meg előtte, vagy mi, felárral.
+    // Választani kell, addig a tétel nem adható hozzá. A „mi csináljuk” = a 'porszivo' kiegészítő (ezért az a listából kimarad).
+    const vac=cfg.addons.find(a=>a.id==='porszivo');
+    if(vac){
+      if(draft.addons.includes('porszivo'))draft.vac='us';
+      h+='<div class="must" id="vacBox"><b>Fontos: a tisztítás előtt a felületet ki kell porszívózni.</b> Ha előtte nem tudod megcsinálni, a helyszínen mi porszívózzuk ki – ennek díja +'+fmt(vac.value)+'.'
+        +'<div class="opts" style="margin-top:10px"><div class="opt'+(draft.vac==='self'?' sel':'')+'" data-vac="self">Előtte kiporszívózom<span class="sub">nincs felár</span></div>'
+        +'<div class="opt'+(draft.vac==='us'?' sel':'')+'" data-vac="us">Porszívózzátok ki ti<span class="sub">+'+fmt(vac.value)+'</span></div></div></div>';
+    }
+    const ok=!vac||!!draft.vac;
+    h+='<div class="nav"><button class="btn btn-ghost" id="back">← Vissza</button><span class="nav-r"><button class="btn btn-add" id="addItem"'+(ok?'':' disabled')+'>＋ Tétel hozzáadása a kosárhoz</button><button class="btn btn-primary" id="addBook"'+(ok?'':' disabled')+'>Tétel hozzáadása és időpontfoglalás</button></span></div>';
+    if(!ok)h+='<p class="needvac">Válaszd ki fent, ki porszívózza ki a felületet – utána tudod hozzáadni a tételt.</p>';
     viewEl.innerHTML=h;
     const sc=document.getElementById('stains');
     cfg.stains.forEach(st=>{
       const c=document.createElement('div');c.className='chip'+(draft.stains.includes(st.id)?' sel':'');
-      c.textContent=st.name+' (+'+fmt(st.price)+')';
+      c.textContent=st.name; // a folt-felár nem látszik (2026-12-10) – a végösszegben benne van
       c.onclick=()=>{const i=draft.stains.indexOf(st.id);i<0?draft.stains.push(st.id):draft.stains.splice(i,1);render();};
       sc.appendChild(c);
     });
     const ac=document.getElementById('addons');
-    cfg.addons.forEach(a=>{
+    viewEl.querySelectorAll('[data-vac]').forEach(o=>o.onclick=()=>{draft.vac=o.dataset.vac;const i=draft.addons.indexOf('porszivo');
+      if(draft.vac==='us'&&i<0)draft.addons.push('porszivo');if(draft.vac==='self'&&i>=0)draft.addons.splice(i,1);render();});
+    cfg.addons.filter(a=>a.id!=='porszivo').forEach(a=>{
       const lbl=a.type==='pct'?('+'+Math.round(a.value*100)+'%'):('+'+fmt(a.value));
       const c=document.createElement('div');c.className='chip'+(draft.addons.includes(a.id)?' sel':'');
       c.textContent=a.name+' ('+lbl+')';
@@ -484,6 +549,10 @@ function renderBuild(){
     document.getElementById('back').onclick=()=>{buildStep=2;render();};
     document.getElementById('addItem').onclick=()=>{
       cart.push(clone(draft));draft=null;buildStep=1;render();
+    };
+    // 13. pont: a tétel hozzáadása után egyből a naptárra lép
+    document.getElementById('addBook').onclick=()=>{
+      cart.push(clone(draft));draft=null;buildStep=1;view='calendar';render();window.scrollTo({top:0,behavior:'smooth'});
     };
     return;
   }

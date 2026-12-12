@@ -5,55 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Árkalkulátor – Admin (backend)</title>
 <style>
-  :root{--bg:#eef2f5;--card:#fff;--ink:#1c2b33;--muted:#5b7282;--brand:#0e7c86;--brand2:#3aa6a0;
-    --accent:#e8f5f4;--line:#dde7ec;--danger:#c0392b;--ok:#157347;--warnbg:#fff4e6;--warn:#b35900;}
+  /* Deeply-arculat (2026-12-10, Tomi kérése): ugyanaz a kinézet, mint a foglalási oldalon és a honlapon –
+     Pantone-paletta, Libertinus Sans (címek) + Inter (szöveg). A betűk relatív úton jönnek (fonts/, mint a foglalási oldalon);
+     a második forrás csak a helyi előnézethez kell (a projektben a betűk a Honlap/fonts-ban vannak). Google Fonts nincs. */
+  @font-face{font-family:"Inter";src:url("fonts/Inter-Regular.woff2") format("woff2"),url("../Honlap/fonts/Inter-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Inter";src:url("fonts/Inter-SemiBold.woff2") format("woff2"),url("../Honlap/fonts/Inter-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Libertinus Sans";src:url("fonts/LibertinusSans-Regular.woff2") format("woff2"),url("../Honlap/fonts/LibertinusSans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Libertinus Sans";src:url("fonts/LibertinusSans-Bold.woff2") format("woff2"),url("../Honlap/fonts/LibertinusSans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+  :root{--bg:#FAF8F3;--card:#fff;--ink:#1F271C;--muted:#4E5948;--brand:#2D3C29;--brand2:#7E8772;
+    --accent:#F0EDE5;--fog:#D6CBB9;--wt:#A0907F;--line:#DDD5C6;--danger:#A63A1E;--ok:#3E6B3A;--warnbg:#F7EFE2;--warn:#8A5A1F;
+    --grad:linear-gradient(90deg,#34462F,#25321F);
+    --sh1:0 1px 4px rgba(45,60,41,.08),0 0 1px rgba(45,60,41,.25);
+    --f-head:"Libertinus Sans",Georgia,serif;
+    --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
-  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  header h1{margin:0;font-size:1.25rem}
-  header .links a{color:#fff;text-decoration:none;font-weight:600;margin-left:14px;font-size:.9rem;opacity:.95}
-  header .links a:hover{text-decoration:underline}
-  .wrap{max-width:1080px;margin:0 auto;padding:18px}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:400 15px/1.55 var(--f-body);background:var(--bg);color:var(--ink)}
+  a{color:var(--brand);text-underline-offset:3px}
+  /* fejléc – mint a foglalási oldalon */
+  header.fx{position:sticky;top:0;z-index:20;background:var(--grad);color:var(--accent)}
+  header.fx .in{max-width:1092px;margin:0 auto;padding:0 21px;height:64px;display:flex;align-items:center;gap:14px}
+  header.fx .logo{display:block;line-height:0;color:var(--accent);text-decoration:none}
+  header.fx .logo img{width:112px;height:auto}
+  header.fx .logo .wm{font:700 24px/1 var(--f-head);letter-spacing:.14em}
+  header.fx .badge{font:600 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;border:1.5px solid rgba(240,237,229,.45);border-radius:999px;padding:6px 10px}
+  header.fx .go{margin-left:auto;color:var(--accent);font:600 14px/1.2 var(--f-body);text-decoration:none;white-space:nowrap}
+  header.fx .go:hover{text-decoration:underline}
+  .top{max-width:1092px;margin:0 auto;padding:26px 21px 0}
+  .top h1{font:700 34px/1.1 var(--f-head);letter-spacing:-.02em;color:var(--brand);margin:0 0 14px}
+  .links{display:flex;flex-wrap:wrap;gap:8px}
+  .links a{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+    color:var(--brand);text-decoration:none;font:600 13px/1.2 var(--f-body);box-shadow:var(--sh1)}
+  .links a:hover{background:var(--accent)}
+  .wrap{max-width:1092px;margin:0 auto;padding:18px 21px 0}
   .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-  .tabs button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
-  .tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .tabs button{background:var(--accent);border:0;border-radius:999px;padding:9px 15px;cursor:pointer;font:600 13px/1.2 var(--f-body);color:var(--muted)}
+  .tabs button:hover{background:var(--fog);color:var(--brand)}
+  .tabs button.active{background:var(--brand);color:var(--accent)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:21px 22px;display:none;box-shadow:var(--sh1)}
   .panel.active{display:block}
-  .panel h2{margin-top:0;color:var(--brand);font-size:1.2rem}
+  .panel h2{margin-top:0;color:var(--brand);font:700 26px/1.15 var(--f-head);letter-spacing:-.01em}
   .panel p.desc{color:var(--muted);margin-top:-4px}
   table{width:100%;border-collapse:collapse;margin:12px 0}
-  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
-  th{background:var(--accent);font-size:.85rem}
-  input[type=text],input[type=number],input[type=email]{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.92rem}
+  th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:middle}
+  th{background:var(--accent);font:600 12px/1.3 var(--f-body);letter-spacing:.03em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--fog)}
+  input[type=text],input[type=number],input[type=email],input[type=password],select{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;font:400 .92rem/1.3 var(--f-body);color:var(--ink);background:#fff}
+  input:focus,select:focus{outline:2px solid var(--brand2);outline-offset:1px;border-color:var(--brand2)}
   input[type=number]{text-align:right}
   td.act{width:42px;text-align:center}
-  .btn{border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
-  .btn-add{background:var(--accent);color:var(--brand)}
+  .btn{border:2px solid transparent;border-radius:8px;padding:9px 16px;cursor:pointer;font:600 .9rem/1.2 var(--f-body)}
+  .btn-add{background:var(--accent);color:var(--brand);border-color:var(--fog)}
+  .btn-add:hover{background:var(--fog)}
   .btn-del{background:transparent;color:var(--danger);font-size:1.1rem;line-height:1;padding:4px 8px}
-  .btn-primary{background:var(--brand);color:#fff}
-  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
-  .savebar{position:sticky;bottom:0;background:rgba(238,242,245,.95);backdrop-filter:blur(4px);
-    padding:12px;margin-top:16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn-primary{background:var(--brand);color:var(--accent)}
+  .btn-primary:hover{background:#25321F}
+  .btn-ghost{background:#fff;border-color:var(--brand);color:var(--brand)}
+  .savebar{position:sticky;bottom:0;background:rgba(250,248,243,.95);backdrop-filter:blur(4px);
+    padding:12px 0;margin-top:16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .field{margin:10px 0}.field label{display:block;font-weight:600;margin-bottom:4px;font-size:.9rem}
+  .field small{color:var(--muted)}
   .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .toast{position:fixed;bottom:20px;right:20px;background:var(--ok);color:#fff;padding:12px 20px;border-radius:8px;opacity:0;transform:translateY(10px);transition:.3s;z-index:50}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--brand);color:var(--accent);padding:12px 20px;border-radius:8px;opacity:0;transform:translateY(10px);transition:.3s;z-index:50;font-weight:600}
   .toast.show{opacity:1;transform:translateY(0)}
-  .hint{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;color:#5a3000;font-size:.9rem;margin:10px 0}
-  .booking{border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;background:#fafcfc}
-  .booking h4{margin:0 0 6px}.booking .meta{color:var(--muted);font-size:.85rem}
+  .hint{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;color:#4A3210;font-size:.9rem;margin:0 0 14px}
+  .booking{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;background:var(--bg)}
+  .booking h4{margin:0 0 6px;font:700 19px/1.2 var(--f-head);color:var(--brand)}.booking .meta{color:var(--muted);font-size:.85rem}
   .booking ul{margin:8px 0;padding-left:18px}
   .muted{color:var(--muted);font-size:.85rem}
   .total{font-weight:700;color:var(--brand)}
-  .callbadge{display:inline-block;background:#c0392b;color:#fff;font-weight:700;font-size:.82rem;padding:5px 10px;border-radius:6px;margin:2px 0 8px}
+  .callbadge{display:inline-block;background:var(--danger);color:#fff;font-weight:700;font-size:.82rem;padding:5px 10px;border-radius:6px;margin:2px 0 8px}
   .bphotos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
   .bphotos img{width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+  @media(max-width:640px){
+    header.fx .in{height:56px;gap:10px}header.fx .logo img{width:96px}header.fx .go{font-size:13px}
+    .top{padding-top:18px}.top h1{font-size:27px}
+    .panel{padding:16px 14px}.panel h2{font-size:22px}
+    .tabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -21px 14px;padding:0 21px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+    .tabs button{flex:none}
+    .panel table{display:block;overflow-x:auto}
+    .savebar{padding:8px 0}.savebar .muted{display:none}
+    .panel td input[type=text]{min-width:150px}.panel td input[type=number]{min-width:72px}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>⚙️ Árkalkulátor – Admin (backend)</h1>
+<header class="fx"><div class="in">
+  <a class="logo" href="https://deeplykarpit.hu/" aria-label="Deeply főoldal"><img src="assets/wordmark-vilagos.svg" alt="Deeply" onerror="this.outerHTML='<span class=&quot;wm&quot;>DEEPLY</span>'"></a>
+  <span class="badge">Admin</span>
+  <a class="go" href="arkalkulator_foglalas.html" target="_blank">Foglalási oldal ↗</a>
+</div></header>
+<div class="top">
+  <h1>Árkalkulátor – admin</h1>
   <div class="links">
-    <a href="arkalkulator_foglalas.html" target="_blank">↗ Foglalási oldal megnyitása</a>
     <a href="arajanlat_keszito.html" target="_blank">🧾 Árajánlat-készítő</a>
     <a href="#" id="cloudBtn">☁ Felhő</a>
     <a href="#" id="backupBtn">💾 Teljes mentés</a>
@@ -62,7 +105,7 @@
     <a href="#" id="importBtn">⬆ Árak importja</a>
     <a href="#" id="resetBtn">↺ Alaphelyzet</a>
   </div>
-</header>
+</div>
 
 <div class="wrap">
   <div class="hint">Itt állítod be az <strong>összes árat</strong>. A módosítások a böngészőben tárolódnak (ugyanazon a gépen a foglalási oldal automatikusan ezeket használja). <strong>Más gépre vagy biztonsági mentésnek:</strong> 💾 Teljes mentés → a másik gépen 📥 Visszatöltés (összefésül: a meglévő foglalások és ajánlatok megmaradnak). Minden módosítás után nyomj <strong>Mentés</strong>-t.</div>
@@ -76,8 +119,8 @@
     <div class="grid2">
       <div class="field"><label>Vállalkozás neve</label><input type="text" id="set_businessName"></div>
       <div class="field"><label>Pénznem</label><input type="text" id="set_currency"></div>
-      <div class="field"><label>Minimum rendelési érték</label><input type="number" id="set_minFee"><small style="color:#64748b">Ennél kisebb részösszeg esetén ez az összeg számít szolgáltatás-értéknek.</small></div>
-      <div class="field"><label>Kiszállási díj</label><input type="number" id="set_travelFee"><small style="color:#64748b">Fix tétel a szolgáltatás-értéken <b>felül</b>, minden foglalásnál. 0 = nincs kiszállási díj.</small></div>
+      <div class="field"><label>Minimum rendelési érték</label><input type="number" id="set_minFee"><small style="color:#4E5948">Ennél kisebb részösszeg esetén ez az összeg számít szolgáltatás-értéknek.</small></div>
+      <div class="field"><label>Kiszállási díj</label><input type="number" id="set_travelFee"><small style="color:#4E5948">Fix tétel a szolgáltatás-értéken <b>felül</b>, minden foglalásnál. 0 = nincs kiszállási díj.</small></div>
       <div class="field"><label>Foglalási előleg (deposit)</label><input type="number" id="set_deposit"></div>
       <div class="field"><label>Értesítési e-mail (ide jön a foglalás)</label><input type="email" id="set_notifyEmail"></div>
     </div>
@@ -93,14 +136,14 @@
   <!-- ANYAGOK -->
   <div class="panel" data-tab="materials">
     <h2>Anyagok és szorzók</h2>
-    <p class="desc">A szorzó az anyagfüggő szolgáltatások egységárát módosítja (pl. gyapjú = magasabb kockázat és árszorzó).</p>
+    <p class="desc">A szorzó az anyagfüggő szolgáltatások egységárát módosítja (pl. gyapjú = magasabb kockázat és árszorzó). A vevő a nevet és a rövid leírást látja, a szorzót nem (2026-12-10).</p>
     <div id="tbl_materials"></div>
   </div>
 
   <!-- FOLTOK -->
   <div class="panel" data-tab="stains">
     <h2>Foltok / szagok felárai</h2>
-    <p class="desc">Három csoport, a beavatkozás nehézsége szerint — így fényképes ajánlatnál is besorolható. Részletek: terepkonyv.html „Foltcsoportok".</p>
+    <p class="desc">Négy csoport (friss · zsíros/régi · szagos/biológiai · ismeretlen), a beavatkozás nehézsége szerint. A vevő csak a nevet látja, a felárat nem – az a becsült végösszegbe számít bele (2026-12-10). Részletek: terepkonyv.html „Foltcsoportok".</p>
     <div id="tbl_stains"></div>
   </div>
 
@@ -146,7 +189,7 @@
 
 <script>
 const KEY='tc_pricing_v1', BKEY='tc_bookings_v1';
-const CFG_VERSION=2;
+const CFG_VERSION=3;
 const DEFAULTS={
   cfgVersion:CFG_VERSION,
   settings:{businessName:'Deeply',currency:'Ft',minFee:6000,travelFee:6000,deposit:5000,notifyEmail:'skillsharemot@gmail.com'},
@@ -161,16 +204,21 @@ const DEFAULTS={
     {id:'puff',name:'Puff / ülőke',unit:'db',price:2500,material:false},
     {id:'uvporszivo',name:'UV-s fertőtlenítő porszívózás (száraz, víz nélkül)',unit:'db',price:4500,material:false}
   ],
+  // v3 (2026-12-10, Norbi-meeting 9–10. pont): közérthető anyag- és foltnevek; a vevő a szorzót és a folt-felárat NEM látja
+  // (az árban benne vannak). Új: „Nem tudom megmondani” anyag (szorzó 1,0 – a fotó alapján az ajánlatban pontosítjuk),
+  // „Ismeretlen folt” (a középső folt-ár). A vizelet kikerült a példákból (ma nem vállaljuk – anyagpolitika).
   materials:[
-    {id:'szint',name:'Szintetikus (PP / poliészter)',mult:1.0,risk:'Alacsony kockázat – gyorsan szárad'},
-    {id:'pamut',name:'Pamut / kevert',mult:1.2,risk:'Közepes kockázat'},
-    {id:'gyapju',name:'Gyapjú',mult:1.8,risk:'Magas – extra kíméletes kezelés, írásos belegyezés'},
-    {id:'barsony',name:'Bársony / viszkóz',mult:2.0,risk:'Magas – száraz módszer, NEM bő víz'}
+    {id:'szint',name:'Általános szintetikus anyag',hint:'a legtöbb mai kanapé, szék és gépi szőnyeg',mult:1.0,risk:'Jól bírja a tisztítást, és gyorsan szárad.'},
+    {id:'pamut',name:'Pamut, len, vászon',hint:'természetes, matt tapintású szövet',mult:1.2,risk:'Lassabban szárad, és összemehet – kíméletesebben tisztítjuk.'},
+    {id:'gyapju',name:'Gyapjú',hint:'főleg szőnyeg – puha, meleg tapintású',mult:1.8,risk:'Érzékeny anyag: külön, kíméletes szerrel dolgozunk, és előtte írásban egyeztetünk.'},
+    {id:'barsony',name:'Bársony, plüss, viszkóz',hint:'puha, „szőrös” felület – simítva más lesz a színe',mult:2.0,risk:'Kevés vízzel, nagyon óvatosan tisztítjuk – több időt igényel. Viszkóznál előtte írásban egyeztetünk.'},
+    {id:'nemtudom',name:'Nem tudom megmondani',hint:'semmi gond – a fotó alapján megnézzük',mult:1.0,risk:'Semmi gond: a fotók alapján megállapítjuk, és ha emiatt változik az ár, az írásos ajánlatban jelezzük.'}
   ],
   stains:[
-    {id:'folt1',name:'Folt 1 – friss, vizes (kávé, tea, üdítő, bor, ételfolt)',price:1500},
-    {id:'folt2',name:'Folt 2 – zsíros vagy régi (olaj, csoki, toll, rágógumi, viasz)',price:3500},
-    {id:'folt3',name:'Folt 3 – szagos vagy biológiai (vizelet, vér, hányás, dohányszag)',price:6500}
+    {id:'folt1',name:'Friss, vizes folt (pl. kávé, üdítő, bor)',price:1500},
+    {id:'folt2',name:'Zsíros vagy régi folt (pl. olaj, csoki, toll)',price:3500},
+    {id:'folt3',name:'Szagos vagy biológiai folt (pl. vér, hányás, dohányszag)',price:6500},
+    {id:'ismeretlen',name:'Ismeretlen folt – nem tudom, mi okozta',price:3500}
   ],
   addons:[
     {id:'porszivo',name:'Porszívózás a tisztítás előtt',type:'fix',value:1500},
@@ -207,16 +255,28 @@ const DEFAULTS={
 };
 
 function clone(o){return JSON.parse(JSON.stringify(o));}
+// v3 migráció (2026-12-10): a mentett árlistában frissíti az anyag- és foltneveket (a SAJÁT szorzót / árat megtartja),
+// és hozzáadja az új tételeket („Nem tudom megmondani”, „Ismeretlen folt”).
+function migrate3(c){
+  ['materials','stains'].forEach(k=>{
+    c[k]=c[k]||[];
+    DEFAULTS[k].forEach(d=>{const x=c[k].find(y=>y.id===d.id);
+      if(x){x.name=d.name;if(d.hint)x.hint=d.hint;if(d.risk)x.risk=d.risk;} else c[k].push(clone(d));});
+  });
+  return c;
+}
 // v2 migráció: a foltok 3 csoportra álltak össze, a vegyszer- és géplista kicserélődött.
 // A saját árakat (szolgáltatások, anyagok, kiegészítők, beállítások) NEM bántja.
 function migrate(c,storedVer){
   // FONTOS: a MENTETT verziót kell nézni, nem a DEFAULTS-szal összefésültét
   if((+storedVer||0) >= CFG_VERSION) return c;
+  if((+storedVer||0) >= 2){migrate3(c);c.cfgVersion=CFG_VERSION;return c;}
   c.stains=clone(DEFAULTS.stains);
   c.chemicals=clone(DEFAULTS.chemicals);
   c.machines=clone(DEFAULTS.machines);
   c.services=c.services||[];
   DEFAULTS.services.forEach(d=>{ if(!c.services.some(x=>x.id===d.id)) c.services.push(clone(d)); });
+  migrate3(c);
   c.cfgVersion=CFG_VERSION;
   return c;
 }
@@ -295,8 +355,8 @@ function renderAll(){
     [{k:'name',label:'Megnevezés',type:'text'},{k:'unit',label:'Egység',type:'text'},{k:'price',label:'Egységár',type:'num'},{k:'material',label:'Anyagfüggő?',type:'bool'}],
     ()=>({id:'s'+Date.now(),name:'Új szolgáltatás',unit:'db',price:0,material:false}));
   renderTable('tbl_materials','materials',
-    [{k:'name',label:'Anyag',type:'text'},{k:'mult',label:'Szorzó',type:'num'},{k:'risk',label:'Kockázat / megjegyzés',type:'text'}],
-    ()=>({id:'m'+Date.now(),name:'Új anyag',mult:1,risk:''}));
+    [{k:'name',label:'Anyag (a vevő látja)',type:'text'},{k:'hint',label:'Rövid leírás (a vevő látja)',type:'text'},{k:'mult',label:'Szorzó',type:'num'},{k:'risk',label:'Tudnivaló (a vevő látja, ha választja)',type:'text'}],
+    ()=>({id:'m'+Date.now(),name:'Új anyag',hint:'',mult:1,risk:''}));
   renderTable('tbl_stains','stains',
     [{k:'name',label:'Folt / szag',type:'text'},{k:'price',label:'Felár',type:'num'}],
     ()=>({id:'f'+Date.now(),name:'Új folt',price:1500}));
@@ -514,41 +574,41 @@ function cloudPanel(){
   if(old){old.remove();return;}
   const el=document.createElement('div');
   el.id='cloudPanel';
-  el.style.cssText='position:fixed;right:14px;top:62px;z-index:120;background:#fff;border:1px solid #dbe4e6;'
+  el.style.cssText='position:fixed;right:14px;top:62px;z-index:120;background:#fff;border:1px solid #DDD5C6;'
     +'border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.18);padding:16px 18px;width:min(380px,94vw);'
-    +'font-size:.88rem;line-height:1.5;color:#132227';
+    +'font-size:.88rem;line-height:1.5;color:#1F271C';
   el.innerHTML=
      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
     +'<b style="font-size:1rem">☁ Felhő – Google Drive</b>'
-    +'<span id="cloudClose" style="cursor:pointer;font-size:1.2rem;color:#5b6d72">&times;</span></div>'
+    +'<span id="cloudClose" style="cursor:pointer;font-size:1.2rem;color:#4E5948">&times;</span></div>'
     +(cloudOn()
-      ?'<p style="margin:0 0 10px;color:#5b6d72">A foglalások a Drive-ra és a Google-táblázatba futnak be. '
+      ?'<p style="margin:0 0 10px;color:#4E5948">A foglalások a Drive-ra és a Google-táblázatba futnak be. '
         +'Az adatok kiolvasásához a <b>titkos kulcs</b> kell (gépenként egyszer).</p>'
         +'<input id="cloudKeyIn" type="password" placeholder="Titkos kulcs" value="'+cloudAdminKey().replace(/"/g,'&quot;')+'" '
-        +'style="width:100%;padding:9px 10px;border:1px solid #dbe4e6;border-radius:8px;margin-bottom:10px">'
+        +'style="width:100%;padding:9px 10px;border:1px solid #DDD5C6;border-radius:8px;margin-bottom:10px">'
         +'<div style="display:flex;flex-wrap:wrap;gap:7px">'
-        +'<button class="btn" id="cloudTest" style="background:#0e7c86;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">Kapcsolat tesztelése</button>'
-        +'<button class="btn" id="cloudPull" style="background:#fff;border:1px solid #dbe4e6;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">📥 Foglalások letöltése</button>'
-        +'<button class="btn" id="cloudPush" style="background:#fff;border:1px solid #dbe4e6;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">☁ Mentés a Drive-ra</button>'
-        +'<button class="btn" id="cloudRestore" style="background:#fff;border:1px solid #dbe4e6;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">📤 Visszatöltés a Drive-ról</button>'
+        +'<button class="btn" id="cloudTest" style="background:#2D3C29;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">Kapcsolat tesztelése</button>'
+        +'<button class="btn" id="cloudPull" style="background:#fff;border:1px solid #DDD5C6;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">📥 Foglalások letöltése</button>'
+        +'<button class="btn" id="cloudPush" style="background:#fff;border:1px solid #DDD5C6;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">☁ Mentés a Drive-ra</button>'
+        +'<button class="btn" id="cloudRestore" style="background:#fff;border:1px solid #DDD5C6;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600">📤 Visszatöltés a Drive-ról</button>'
         +'</div>'
-      :'<p style="margin:0 0 8px;color:#5b6d72">A felhő <b>még nincs beállítva</b>. Amíg nincs, minden a böngésző '
+      :'<p style="margin:0 0 8px;color:#4E5948">A felhő <b>még nincs beállítva</b>. Amíg nincs, minden a böngésző '
         +'tárolójában marad, és a foglalás csak akkor jut el hozzád, ha a vevő elküldi e-mailben.</p>'
-        +'<p style="margin:0;color:#5b6d72">Beállítás: <code style="background:#f4f7f7;padding:1px 5px;border-radius:4px">Drive_integracio/TELEPITES.md</code> '
+        +'<p style="margin:0;color:#4E5948">Beállítás: <code style="background:#F0EDE5;padding:1px 5px;border-radius:4px">Drive_integracio/TELEPITES.md</code> '
         +'– kb. 10 perc, utána ide kerül a webalkalmazás URL-je.</p>')
-    +'<div id="cloudMsg" style="margin-top:11px;min-height:1.2em;color:#5b6d72"></div>';
+    +'<div id="cloudMsg" style="margin-top:11px;min-height:1.2em;color:#4E5948"></div>';
   document.body.appendChild(el);
   document.getElementById('cloudClose').onclick=()=>el.remove();
   if(!cloudOn())return;
 
-  const msg=(t,color)=>{const m=document.getElementById('cloudMsg');m.textContent=t;m.style.color=color||'#5b6d72';};
+  const msg=(t,color)=>{const m=document.getElementById('cloudMsg');m.textContent=t;m.style.color=color||'#4E5948';};
   const key=()=>{const k=document.getElementById('cloudKeyIn').value.trim();cloudSetAdminKey(k);return k;};
 
   document.getElementById('cloudTest').onclick=()=>{
     msg('Kapcsolódás…');
     cloudCall('list',{},key())
-      .then(r=>msg('✓ Működik. A Drive-on '+r.bookings.length+' foglalás van.','#1c7c54'))
-      .catch(e=>msg('✗ '+e.message,'#c0392b'));
+      .then(r=>msg('✓ Működik. A Drive-on '+r.bookings.length+' foglalás van.','#3E6B3A'))
+      .catch(e=>msg('✗ '+e.message,'#A63A1E'));
   };
 
   document.getElementById('cloudPull').onclick=()=>{
@@ -558,23 +618,23 @@ function cloudPanel(){
       const m=bkMerge(cur,r.bookings,x=>x&&x.created,x=>x&&x.created);
       localStorage.setItem(BK_KEYS.bookings,JSON.stringify(m.list));
       renderBookings();
-      msg('✓ '+m.add+' új foglalás jött le (összesen '+m.list.length+').','#1c7c54');
-    }).catch(e=>msg('✗ '+e.message,'#c0392b'));
+      msg('✓ '+m.add+' új foglalás jött le (összesen '+m.list.length+').','#3E6B3A');
+    }).catch(e=>msg('✗ '+e.message,'#A63A1E'));
   };
 
   document.getElementById('cloudPush').onclick=()=>{
     msg('Mentés a Drive-ra…');
     cloudCall('backup',{data:bkBuild(false)},key())
-      .then(r=>msg('✓ Felment: '+r.file,'#1c7c54'))
-      .catch(e=>msg('✗ '+e.message,'#c0392b'));
+      .then(r=>msg('✓ Felment: '+r.file,'#3E6B3A'))
+      .catch(e=>msg('✗ '+e.message,'#A63A1E'));
   };
 
   document.getElementById('cloudRestore').onclick=()=>{
     if(!confirm('A Drive-on lévő legutóbbi mentést töltöm vissza.\n\nA meglévő adatok megmaradnak – az összefésülés csak hozzáad.'))return;
     msg('Letöltés…');
     cloudCall('restore',{},key())
-      .then(r=>{msg('✓ '+r.file+' – visszatöltés…','#1c7c54');bkImport(JSON.stringify(r.data));})
-      .catch(e=>msg('✗ '+e.message,'#c0392b'));
+      .then(r=>{msg('✓ '+r.file+' – visszatöltés…','#3E6B3A');bkImport(JSON.stringify(r.data));})
+      .catch(e=>msg('✗ '+e.message,'#A63A1E'));
   };
 }
 document.getElementById('cloudBtn').onclick=e=>{e.preventDefault();cloudPanel();};
