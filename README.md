@@ -11,7 +11,7 @@ mód arra, hogy telefonon és más gépen is megnyíljanak az eszközök.
 | Fájl | Mire való | Kinek |
 |---|---|---|
 | `index.html` | Belépő oldal, innen nyílik a három eszköz | – |
-| `arkalkulator_foglalas.html` | Vevői árkalkulátor + foglalási varázsló | vevőknek küldhető |
+| `arkalkulator_foglalas.html` | Átirányít a honlap kalkulátorára (deeplykarpit.hu); ha az nem elérhető, itt is lehet foglalni | a nyomtatott QR-kódok célja – **nem törölhető, nem nevezhető át** |
 | `arkalkulator_admin.html` | Árak, felárak, kiegészítők beállítása + beérkezett foglalások | csak belső |
 | `arajanlat_keszito.html` | Foglalásból (vagy kézzel) nyomtatható árajánlat | csak belső |
 

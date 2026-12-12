@@ -2,6 +2,18 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
+<script>
+(function(){
+  if(!/github\.io$/.test(location.hostname))return;
+  var h='https://deeplykarpit.hu/',d=document.documentElement,kesz=false;
+  d.style.visibility='hidden';
+  function marad(){if(!kesz){kesz=true;d.style.visibility='';}}
+  var t=setTimeout(marad,4000);
+  fetch(h+'assets/wordmark-vilagos.svg',{mode:'no-cors',cache:'no-store'}).then(function(){
+    if(!kesz){kesz=true;clearTimeout(t);location.replace(h+'arkalkulator_foglalas.html'+location.search+location.hash);}
+  },marad);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Online foglalás – Deeply Kárpit és Szőnyeg tisztítás</title>
 <style>
@@ -822,6 +834,7 @@ function renderDone(){
 'Megjegyzés: '+(b.customer.note||'-')+'\n\n'+
 'Tételek:\n'+lines+'\n\n'+
 'Részösszeg: '+fmt(b.sub)+'\n'+
+((b.total-b.travelFee>b.sub)?('Kiegészítés a '+fmt(b.total-b.travelFee)+'-os minimum rendelési értékre: '+fmt(b.total-b.travelFee-b.sub)+'\n'):'')+
 ((+b.travelFee>0)?('Kiszállási díj: '+fmt(b.travelFee)+'\n'):'')+
 'Becsült végösszeg: '+fmt(b.total)+'\n'+
 ((+b.deposit>0)?('Foglalási előleg (a végösszegből levonva): '+fmt(b.deposit)+'\n'+
